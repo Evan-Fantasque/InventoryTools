@@ -40,10 +40,10 @@ public class CraftCurrencyGroupFilter : ChoiceFilter<CurrencyGroupSetting>
     }
 
     public override string Key { get; set; } = "CraftCurrencyGroupFilter";
-    public override string Name { get; set; } = "Group Currency By";
+    public override string Name { get; set; } = "货币分组方式";
 
     public override string HelpText { get; set; } =
-        "Should the currency be grouped together or show up in the Gather/Buy list?";
+        "将货币合并为一组，还是显示在采集/购买列表中？";
 
     public override FilterCategory FilterCategory { get; set; } = FilterCategory.Settings;
     public override CurrencyGroupSetting DefaultValue { get; set; } = CurrencyGroupSetting.Separate;
@@ -58,7 +58,12 @@ public class CraftCurrencyGroupFilter : ChoiceFilter<CurrencyGroupSetting>
 
     public override string GetFormattedChoice(FilterConfiguration filterConfiguration, CurrencyGroupSetting choice)
     {
-        return choice.ToString();
+        return choice switch
+        {
+            CurrencyGroupSetting.Separate => "单独分组",
+            CurrencyGroupSetting.Together => "合并到采集/购买",
+            _ => choice.ToString()
+        };
     }
 
     public CraftCurrencyGroupFilter(ILogger<CraftCurrencyGroupFilter> logger, ImGuiService imGuiService) : base(logger, imGuiService)

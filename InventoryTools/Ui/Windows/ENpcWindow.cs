@@ -63,7 +63,7 @@ namespace InventoryTools.Ui
             }
             else
             {
-                WindowName = "Invalid NPC";
+                WindowName = "无效 NPC";
                 Key = "enpc_unknown";
             }
         }
@@ -72,13 +72,13 @@ namespace InventoryTools.Ui
         private uint _eNpcId;
         private ENpcResidentRow? ENpcResidentRow => _eNpcResidentSheet.GetRowOrDefault(_eNpcId);
         public List<IShop>? Shops;
-        public override string GenericName => "Npcs";
+        public override string GenericName => "NPC";
         public override bool DestroyOnClose => true;
         public override void DrawWindow()
         {
             if (ENpcResidentRow == null)
             {
-                ImGui.TextUnformatted("eNpc with the ID " + _eNpcId + " could not be found.");
+                ImGui.TextUnformatted("NPC ID " + _eNpcId + " 未找到。");
             }
             else
             {
@@ -90,7 +90,7 @@ namespace InventoryTools.Ui
                     $"https://www.garlandtools.org/db/#npc/{_eNpcId}".OpenBrowser();
                 }
 
-                ImGuiUtil.HoverTooltip("Open in Garland Tools");
+                ImGuiUtil.HoverTooltip("在 Garland Tools 中打开");
                 ImGui.SameLine();
                 if (ImGui.ImageButton(ImGuiService.GetImageTexture("teamcraft").Handle,
                         new Vector2(32, 32) * ImGui.GetIO().FontGlobalScale))
@@ -98,11 +98,11 @@ namespace InventoryTools.Ui
                     $"https://ffxivteamcraft.com/db/en/eNpc/{_eNpcId}".OpenBrowser();
                 }
 
-                ImGuiUtil.HoverTooltip("Open in Teamcraft");
+                ImGuiUtil.HoverTooltip("在 Teamcraft 中打开");
 
                 ImGui.Separator();
 
-                if (Shops != null && ImGui.CollapsingHeader("Shops (" + Shops.Count + ")",
+                if (Shops != null && ImGui.CollapsingHeader("商店 (" + Shops.Count + ")",
                         ImGuiTreeNodeFlags.DefaultOpen | ImGuiTreeNodeFlags.CollapsingHeader))
                 {
                     float windowVisibleX2 = ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X;
@@ -113,7 +113,7 @@ namespace InventoryTools.Ui
                         var shop = uses[index];
                         var listingCount = 0;
 
-                        ImGui.PushID("Listing" + listingCount);
+                        ImGui.PushID("商品" + listingCount);
                         if (ImGui.CollapsingHeader(shop.Name,
                                 ImGuiTreeNodeFlags.DefaultOpen | ImGuiTreeNodeFlags.CollapsingHeader))
                         {
@@ -179,7 +179,7 @@ namespace InventoryTools.Ui
 
                 if (ENpcResidentRow.ENpcBase.GetRelatedItems().Count != 0)
                 {
-                    using var treeNode = ImRaii.TreeNode("Shared Models", flags);
+                    using var treeNode = ImRaii.TreeNode("相同模型", flags);
 
                     // TODO: Coming later
                     // ImGui.SameLine();
@@ -218,10 +218,10 @@ namespace InventoryTools.Ui
                 }
 
 #if DEBUG
-                if (ImGui.CollapsingHeader("Debug"))
+                if (ImGui.CollapsingHeader("调试###Debug"))
                 {
-                    ImGui.TextUnformatted("eNpc ID: " + _eNpcId);
-                    if (ImGui.Button("Copy"))
+                    ImGui.TextUnformatted("NPC ID：" + _eNpcId);
+                    if (ImGui.Button("复制###Copy"))
                     {
                         _clipboardService.CopyToClipboard(_eNpcId.ToString());
                     }
@@ -240,7 +240,7 @@ namespace InventoryTools.Ui
                                 c.FilterType == Logic.FilterType.CraftFilter && !c.CraftListDefault).ToArray();
                         if (craftFilters.Length != 0)
                         {
-                            using var menu = ImRaii.Menu("Add to Craft List");
+                            using var menu = ImRaii.Menu("添加到制作清单");
                             if (menu)
                             {
                                 foreach (var filter in craftFilters)
@@ -263,7 +263,7 @@ namespace InventoryTools.Ui
                             }
                         }
 
-                        if (ImGui.MenuItem("Add to new Craft List"))
+                        if (ImGui.MenuItem("添加到新制作清单"))
                         {
                             var filter = _listService.AddNewCraftList();
                             foreach (var slot in _equipSlots)
@@ -281,7 +281,7 @@ namespace InventoryTools.Ui
                             filter.NeedsRefresh = true;
                         }
 
-                        if (ImGui.MenuItem("Add to new Craft List (ephemeral)"))
+                        if (ImGui.MenuItem("添加到新临时制作清单"))
                         {
                             var filter = _listService.AddNewCraftList(null, true);
                             foreach (var slot in _equipSlots)
@@ -302,6 +302,25 @@ namespace InventoryTools.Ui
             }
         }
 
+        private static string GetEquipSlotName(EquipSlot slot) => slot switch
+        {
+            EquipSlot.MainHand => "主手",
+            EquipSlot.OffHand => "副手",
+            EquipSlot.Head => "头部",
+            EquipSlot.Body => "身体",
+            EquipSlot.Gloves => "手部",
+            EquipSlot.Waist => "腰部",
+            EquipSlot.Legs => "腿部",
+            EquipSlot.Feet => "脚部",
+            EquipSlot.Ears => "耳部",
+            EquipSlot.Neck => "颈部",
+            EquipSlot.Wrists => "腕部",
+            EquipSlot.FingerR => "右戒指",
+            EquipSlot.FingerL => "左戒指",
+            EquipSlot.SoulCrystal => "灵魂水晶",
+            _ => "未知",
+        };
+
         public void DrawSharedModels(EquipSlot slot)
         {
             if (ENpcResidentRow == null)
@@ -313,7 +332,7 @@ namespace InventoryTools.Ui
             {
                 return;
             }
-            if (ImGui.CollapsingHeader(slot.Humanize() + " (" + relatedItems.Count + ")", ImGuiTreeNodeFlags.DefaultOpen))
+            if (ImGui.CollapsingHeader(GetEquipSlotName(slot) + " (" + relatedItems.Count + ")###" + slot.Humanize() + " (" + relatedItems.Count + ")", ImGuiTreeNodeFlags.DefaultOpen))
             {
                 ImGuiStylePtr style = ImGui.GetStyle();
                 float windowVisibleX2 = ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X;

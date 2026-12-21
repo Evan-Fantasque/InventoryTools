@@ -12,6 +12,7 @@ using CriticalCommonLib.Models;
 using Dalamud.Bindings.ImGui;
 using InventoryTools.Attributes;
 using InventoryTools.Converters;
+using InventoryTools.Lists;
 using InventoryTools.Logic.Editors;
 using InventoryTools.Logic.Filters;
 using Newtonsoft.Json;
@@ -339,11 +340,14 @@ namespace InventoryTools.Logic
         }
 
         [JsonIgnore]
+        public string DisplayName => ListNameLocalizer.Format(Name, FilterType, CraftListDefault);
+
+        [JsonIgnore]
         public string NameFormatted
         {
             get
             {
-                var actualName = Name == "" ? "Untitled" : Name;
+                var actualName = Name == "" ? "未命名" : DisplayName;
                 if (IsEphemeralCraftList)
                 {
                     actualName += " (*)";
@@ -1081,27 +1085,27 @@ namespace InventoryTools.Logic
             {
                 if (FilterType.HasFlag(FilterType.SearchFilter))
                 {
-                    return "Search Filter";
+                    return "搜索筛选";
                 }
                 else if (FilterType.HasFlag(FilterType.SortingFilter))
                 {
-                    return "Sort Filter";
+                    return "整理筛选";
                 }
                 else if (FilterType.HasFlag(FilterType.GameItemFilter))
                 {
-                    return "Game Item Filter";
+                    return "游戏物品筛选";
                 }
                 else if (FilterType.HasFlag(FilterType.CraftFilter))
                 {
-                    return "Craft List";
+                    return "制作清单";
                 }
                 else if (FilterType.HasFlag(FilterType.HistoryFilter))
                 {
-                    return "History List";
+                    return "历史记录清单";
                 }
                 else if (FilterType.HasFlag(FilterType.CuratedList))
                 {
-                    return "Curated List";
+                    return "自选清单";
                 }
                 return "";
             }

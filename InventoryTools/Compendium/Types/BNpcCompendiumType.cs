@@ -10,7 +10,6 @@ using CriticalCommonLib.Models;
 using DalaMock.Host.Mediator;
 using Dalamud.Interface.Colors;
 using Dalamud.Plugin.Services;
-using Humanizer;
 using InventoryTools.Compendium.Interfaces;
 using InventoryTools.Compendium.Models;
 using InventoryTools.Compendium.Sections.Options;
@@ -30,9 +29,9 @@ public record BNpcZoneInfo(
 
 public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
 {
-    private const string OpenWorldZoneType = "Open World";
-    private const string OtherZoneType = "Other";
-    private const string NotAHuntMark = "Not a Hunt Mark";
+    private const string OpenWorldZoneType = "野外区域";
+    private const string OtherZoneType = "其它";
+    private const string NotAHuntMark = "非狩猎怪物";
 
     private static readonly EquipSlot[] SharedModelSlots =
     [
@@ -76,9 +75,9 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         _mobsByTerritory = new Lazy<Dictionary<uint, List<uint>>>(BuildMobsByTerritory);
     }
 
-    public override string Singular => "Mob";
-    public override string Plural => "Mobs";
-    public override string Description => "Monsters, where they spawn and what they drop.";
+    public override string Singular => "怪物";
+    public override string Plural => "怪物";
+    public override string Description => "怪物及其出现地点和掉落物品。";
     public override string Key => "mobs";
     public override (string?, uint?) Icon => (null, Icons.MobIcon);
 
@@ -142,30 +141,30 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
             new CompendiumGrouping<BNpcNameRow>()
             {
                 Key = "zone_type",
-                Name = "Zone Type",
+                Name = "区域类型",
                 GroupsFunc = row => GetZoneInfo(row).ZoneTypes,
                 GroupMapping = zoneType => (string)zoneType,
             },
             new CompendiumGrouping<BNpcNameRow>()
             {
                 Key = "zone",
-                Name = "Zone",
+                Name = "区域",
                 GroupsFunc = row => GetZoneInfo(row).ZoneNames,
                 GroupMapping = zoneName => (string)zoneName,
                 CurrentGroupFunc = GetCurrentZoneName,
-                CurrentGroupLabel = "Current Zone",
+                CurrentGroupLabel = "当前区域",
             },
             new CompendiumGrouping<BNpcNameRow>()
             {
                 Key = "expansion",
-                Name = "Expansion",
+                Name = "资料片",
                 GroupsFunc = row => GetZoneInfo(row).Expansions,
                 GroupMapping = expansion => (string)expansion,
             },
             new CompendiumGrouping<BNpcNameRow>()
             {
                 Key = "hunt_rank",
-                Name = "Hunt Rank",
+                Name = "狩猎等级",
                 GroupFunc = GetHuntRank,
                 GroupMapping = huntRank => (string)huntRank,
             },
@@ -180,7 +179,7 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         {
             Key = "icon",
             Name = "##Icon",
-            HelpText = "Open the mob",
+            HelpText = "打开怪物详情",
             Version = "15.0.14",
             ValueSelector = GetIcon,
             CompendiumType = this,
@@ -189,16 +188,16 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         builder.AddStringColumn(new()
         {
             Key = "name",
-            Name = "Name",
-            HelpText = "The name of the mob",
+            Name = "名称",
+            HelpText = "怪物的名称",
             Version = "15.0.14",
             ValueSelector = GetName,
         });
         builder.AddStringColumn(new()
         {
             Key = "type",
-            Name = "Type",
-            HelpText = "The type of mob",
+            Name = "类型",
+            HelpText = "怪物的类型",
             Version = "15.0.14",
             ValueSelector = GetMobTypes,
         });
@@ -208,8 +207,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
             builder.AddStringColumn(new()
             {
                 Key = "hunt_rank",
-                Name = "Hunt Rank",
-                HelpText = "The hunt rank of the mob, if it is a hunt mark",
+                Name = "狩猎等级",
+                HelpText = "怪物的狩猎等级（仅限狩猎怪物）",
                 Version = "15.0.14",
                 ValueSelector = row => GetHuntRank(row) != NotAHuntMark ? GetHuntRank(row) : null,
             });
@@ -218,8 +217,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         builder.AddBooleanColumn(new()
         {
             Key = "is_hunt_mark",
-            Name = "Hunt Mark?",
-            HelpText = "Is the mob a hunt mark?",
+            Name = "狩猎怪物？",
+            HelpText = "此怪物是否为狩猎怪物？",
             Version = "15.1.1",
             ValueSelector = row => GetHuntRank(row) != NotAHuntMark,
         });
@@ -227,8 +226,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         builder.AddStringColumn(new()
         {
             Key = "zones",
-            Name = "Zones",
-            HelpText = "The zones the mob spawns in",
+            Name = "区域",
+            HelpText = "怪物出现的区域",
             Version = "15.0.14",
             ValueSelector = row => string.Join(", ", GetZoneInfo(row).ZoneNames),
         });
@@ -237,8 +236,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         builder.AddMapLinksColumn(new()
         {
             Key = "locations",
-            Name = "Locations",
-            HelpText = "The spawn locations of the mob. Click a flag to print a map link to chat. Right click a flag for more options.",
+            Name = "出现地点",
+            HelpText = "怪物的出现地点。点击旗帜可向聊天栏发送地图链接，右键点击可查看更多选项。",
             Version = "15.1.1",
             ValueSelector = row => groupZoneName == null
                 ? GetMapLinks(row)
@@ -250,8 +249,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
             builder.AddStringColumn(new()
             {
                 Key = "zone_type",
-                Name = "Zone Type",
-                HelpText = "The types of zone the mob spawns in, for example open world, dungeon or raid",
+                Name = "区域类型",
+                HelpText = "怪物所在区域的类型，例如野外、迷宫挑战或大型任务",
                 Version = "15.0.14",
                 ValueSelector = row => string.Join(", ", GetZoneInfo(row).ZoneTypes),
             });
@@ -260,8 +259,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         builder.AddBooleanColumn(new()
         {
             Key = "open_world",
-            Name = "Open World?",
-            HelpText = "Does the mob spawn in an open world zone?",
+            Name = "野外怪物？",
+            HelpText = "此怪物是否出现在野外区域？",
             Version = "15.0.14",
             ValueSelector = row => GetZoneInfo(row).IsInOpenWorld,
         });
@@ -271,8 +270,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
             builder.AddStringColumn(new()
             {
                 Key = "expansion",
-                Name = "Expansion",
-                HelpText = "The expansions of the zones the mob spawns in",
+                Name = "资料片",
+                HelpText = "怪物出现区域所属的资料片",
                 Version = "15.0.14",
                 ValueSelector = row => string.Join(", ", GetZoneInfo(row).Expansions),
             });
@@ -281,8 +280,8 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
         builder.AddItemsColumn(new()
         {
             Key = "drops",
-            Name = "Drops",
-            HelpText = "The items the mob drops",
+            Name = "掉落物品",
+            HelpText = "此怪物掉落的物品",
             Version = "15.0.14",
             ValueSelector = GetDrops,
         });
@@ -294,47 +293,47 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
 
         foreach (var mobType in row.MobTypes)
         {
-            viewBuilder.AddTag(() => mobType.ToString(), () => "The type of mob");
+            viewBuilder.AddTag(() => GetMobTypeName(mobType), () => "怪物的类型");
         }
 
         var huntRank = GetHuntRank(row);
         if (huntRank != NotAHuntMark)
         {
-            viewBuilder.AddTag(() => huntRank + " Rank Hunt", () => "The mob is a hunt mark", () => ImGuiColors.DalamudOrange);
+            viewBuilder.AddTag(() => huntRank + "级狩猎怪物", () => "此怪物为狩猎怪物", () => ImGuiColors.DalamudOrange);
         }
 
         var zoneInfo = GetZoneInfo(row);
         if (zoneInfo.IsInOpenWorld)
         {
-            viewBuilder.AddTag(() => OpenWorldZoneType, () => "The mob spawns in an open world zone");
+            viewBuilder.AddTag(() => OpenWorldZoneType, () => "此怪物出现在野外区域");
         }
 
         var garlandToolsId = row.GarlandToolsId;
         if (garlandToolsId != null)
         {
-            viewBuilder.AddLink($"https://www.garlandtools.org/db/#mob/{garlandToolsId}", "Open in Garland Tools", "garlandtools");
+            viewBuilder.AddLink($"https://www.garlandtools.org/db/#mob/{garlandToolsId}", "在 Garland Tools 中打开", "garlandtools");
         }
 
-        viewBuilder.AddLink($"https://ffxivteamcraft.com/db/en/mob/{row.RowId}", "Open in Teamcraft", "teamcraft");
+        viewBuilder.AddLink($"https://ffxivteamcraft.com/db/en/mob/{row.RowId}", "在 Teamcraft 中打开", "teamcraft");
 
         viewBuilder.AddItemListSection(new ItemListSectionOptions()
         {
             SectionKey = "drops",
-            SectionName = "Drops",
+            SectionName = "掉落物品",
             Items = GetDrops(row).Select(c => new ItemInfo(c)).ToList(),
         });
 
         viewBuilder.AddMapLinksSectionSection(new MapLinksViewSectionOptions()
         {
             SectionKey = "spawn_locations",
-            SectionName = "Spawn Locations",
+            SectionName = "出现地点",
             MapLinks = GetMapLinks(row),
         });
 
         viewBuilder.AddCollectionRowRefSection(new CollectionRowRefSectionOptions()
         {
             SectionKey = "zones",
-            SectionName = "Zones",
+            SectionName = "区域",
             RelatedRefs = zoneInfo.Zones.Select(c => c.Base.AsUntypedRowRef()).ToList(),
         });
 
@@ -346,7 +345,7 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
                 viewBuilder.AddItemListSection(new ItemListSectionOptions()
                 {
                     SectionKey = "shared_models_" + slot,
-                    SectionName = "Shared Models - " + slot.Humanize(),
+                    SectionName = "共用模型 - " + GetEquipSlotName(slot),
                     Items = firstBase.GetRelatedItems(slot).Select(c => new ItemInfo(c)).ToList(),
                 });
             }
@@ -383,8 +382,13 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
 
     public string GetHuntRank(BNpcNameRow row)
     {
-        var rank = row.NotoriousMonster?.RankFormatted();
-        return rank is null or "N/A" ? NotAHuntMark : rank;
+        return row.NotoriousMonster?.Base.Rank switch
+        {
+            1 => "B",
+            2 => "A",
+            3 => "S",
+            _ => NotAHuntMark,
+        };
     }
 
     public string GetZoneTypeName(TerritoryTypeRow territoryType)
@@ -404,8 +408,31 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
 
     private string GetMobTypes(BNpcNameRow row)
     {
-        return string.Join(", ", row.MobTypes.Select(c => c.ToString()));
+        return string.Join("、", row.MobTypes.Select(GetMobTypeName));
     }
+
+    private static string GetMobTypeName(NpcType type) => type switch
+    {
+        NpcType.Humanoid => "人形",
+        NpcType.Nest => "巢穴",
+        NpcType.Misc => "其它",
+        NpcType.Monster => "怪物",
+        _ => "未知",
+    };
+
+    private static string GetEquipSlotName(EquipSlot slot) => slot switch
+    {
+        EquipSlot.MainHand => "主手",
+        EquipSlot.OffHand => "副手",
+        EquipSlot.Head => "头部",
+        EquipSlot.Body => "身体",
+        EquipSlot.Gloves => "手部",
+        EquipSlot.Legs => "腿部",
+        EquipSlot.Feet => "脚部",
+        EquipSlot.FingerL => "左戒指",
+        EquipSlot.FingerR => "右戒指",
+        _ => slot.ToString(),
+    };
 
     private List<ItemRow> GetDrops(BNpcNameRow row)
     {
@@ -430,7 +457,7 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
             }
 
             var location = new GenericMapLocation(spawn.Position.X, spawn.Position.Y, territoryType.Base.Map, territoryType.Base.PlaceName, territoryType.RowRef);
-            var zoneName = territoryType.Base.PlaceName.ValueNullable?.Name.ToImGuiString() ?? "Unknown";
+            var zoneName = territoryType.Base.PlaceName.ValueNullable?.Name.ToImGuiString() ?? "未知";
             mapLinks.Add(new MapLinkEntry(Icons.FlagIcon, zoneName, $"X: {spawn.Position.X:0.0} Y: {spawn.Position.Y:0.0}", location, mobName));
         }
 
@@ -473,9 +500,9 @@ public class BNpcCompendiumType : CompendiumType<BNpcNameRow>
             var zoneTypes = zones.Select(GetZoneTypeName).Distinct().OrderBy(c => c).ToList();
             zoneInfo[spawns.Key] = new BNpcZoneInfo(
                 zones,
-                zones.Select(c => c.Base.PlaceName.ValueNullable?.Name.ToImGuiString() ?? "Unknown").Distinct().OrderBy(c => c).ToList(),
+                zones.Select(c => c.Base.PlaceName.ValueNullable?.Name.ToImGuiString() ?? "未知").Distinct().OrderBy(c => c).ToList(),
                 zoneTypes,
-                zones.Select(c => c.Base.ExVersion.ValueNullable?.Name.ToImGuiString() ?? "Unknown").Distinct().ToList(),
+                zones.Select(c => c.Base.ExVersion.ValueNullable?.Name.ToImGuiString() ?? "未知").Distinct().ToList(),
                 zoneTypes.Contains(OpenWorldZoneType));
         }
 

@@ -40,10 +40,10 @@ public class CraftCrystalGroupFilter : ChoiceFilter<CrystalGroupSetting>
     }
 
     public override string Key { get; set; } = "CraftCrystalGroupFilter";
-    public override string Name { get; set; } = "Group Crystals By";
+    public override string Name { get; set; } = "水晶分组方式";
 
     public override string HelpText { get; set; } =
-        "Should the crystals be grouped together or show up in the Gather/Buy list?";
+        "将水晶合并为一组，还是显示在采集/购买列表中？";
 
     public override FilterCategory FilterCategory { get; set; } = FilterCategory.Settings;
     public override CrystalGroupSetting DefaultValue { get; set; } = CrystalGroupSetting.Separate;
@@ -58,7 +58,12 @@ public class CraftCrystalGroupFilter : ChoiceFilter<CrystalGroupSetting>
 
     public override string GetFormattedChoice(FilterConfiguration filterConfiguration, CrystalGroupSetting choice)
     {
-        return choice.ToString();
+        return choice switch
+        {
+            CrystalGroupSetting.Separate => "单独分组",
+            CrystalGroupSetting.Together => "合并到采集/购买",
+            _ => choice.ToString()
+        };
     }
 
     public CraftCrystalGroupFilter(ILogger<CraftCrystalGroupFilter> logger, ImGuiService imGuiService) : base(logger, imGuiService)

@@ -1,0 +1,37 @@
+name: Simplified Chinese API 15
+on:
+  push:
+    branches: [cn/api15]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned dependencies
+        run: git submodule update --init --recursive --jobs 4 -- CriticalCommonLib OtterGui
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install API 15 build references
+        run: |
+          $path = "$env:APPDATA/XIVLauncher/addon/Hooks/dev"
+          Invoke-WebRequest https://raw.githubusercontent.com/goatcorp/dalamud-distrib/def51a4c46309bc091803ca4b83df5154387699c/latest.zip -OutFile api.zip
+          Expand-Archive -Force api.zip $path
+          "DALAMUD_HOME=$path" >> $env:GITHUB_ENV
+      - run: dotnet build InventoryTools -c Release
+      - run: dotnet run --project tests/LocalizationRegression -c Release
+      - run: dotnet run --project tests/ChangelogRegression -c Release
+      - run: python .github/package_cn.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InventoryTools-zh-CN
+          if-no-files-found: error
+          path: |
+            InventoryTools/bin/Release/InventoryTools/InventoryTools.json
+            InventoryTools/bin/Release/InventoryTools/latest.zip

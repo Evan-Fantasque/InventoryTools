@@ -10,6 +10,7 @@ using Dalamud.Interface.Colors;
 using Dalamud.Bindings.ImGui;
 using InventoryTools.Logic.Columns;
 using InventoryTools.Logic.Columns.Abstract;
+using InventoryTools.Localizers;
 using InventoryTools.Logic.Filters.Abstract;
 using OtterGui;
 using Dalamud.Interface.Utility.Raii;
@@ -57,7 +58,7 @@ namespace InventoryTools.Logic.Filters
         }
 
         public override string Key { get; set; } = "Craft Columns";
-        public override string Name { get; set; } = "Craft Columns";
+        public override string Name { get; set; } = "制作列";
         public override string HelpText { get; set; } = "";
         public override FilterCategory FilterCategory { get; set; } = FilterCategory.CraftColumns;
         public override bool ShowReset { get; set; } = false;
@@ -129,7 +130,7 @@ namespace InventoryTools.Logic.Filters
         {
             base.DrawButtons(configuration, item, index);
             ImGui.SameLine();
-            if (ImGui.Button("Edit##Column" + index))
+            if (ImGui.Button("编辑##Column" + index))
             {
                 EditItem(configuration, item.Key);
             }
@@ -159,7 +160,7 @@ namespace InventoryTools.Logic.Filters
                     var groupedItems = GetGroupedItems(configuration);
                     if (_selectedColumnKey == "")
                     {
-                        ImGui.Text("Add Column");
+                        ImGui.Text("添加列");
                         ImGui.Separator();
                         var searchString = SearchString;
                         ImGui.InputText("##ItemSearch", ref searchString, 50);
@@ -171,7 +172,7 @@ namespace InventoryTools.Logic.Filters
                         ImGui.Separator();
                         if (_searchString == "")
                         {
-                            ImGui.TextUnformatted("Start typing to search...");
+                            ImGui.TextUnformatted("输入以搜索…");
                         }
 
                         ImGui.Separator();
@@ -194,7 +195,7 @@ namespace InventoryTools.Logic.Filters
                                 continue;
                             }
 
-                            if (ImGui.CollapsingHeader(groupedItem.Key.ToString(), ImGuiTreeNodeFlags.DefaultOpen))
+                            if (ImGui.CollapsingHeader(ColumnCategoryLocalizer.Format(groupedItem.Key), ImGuiTreeNodeFlags.DefaultOpen))
                             {
                                 foreach (var column in groupedItem)
                                 {
@@ -227,14 +228,14 @@ namespace InventoryTools.Logic.Filters
                                     {
                                         ImGui.SameLine();
                                         ImGui.Image(ImGuiService.GetIconTexture(Icons.SproutIcon).Handle, new Vector2(16,16));
-                                        ImGuiUtil.HoverTooltip("Default Column");
+                                        ImGuiUtil.HoverTooltip("默认列");
                                     }
 
                                     if (column.Value.IsConfigurable)
                                     {
                                         ImGui.SameLine();
                                         ImGui.Image(ImGuiService.GetIconTexture(Icons.WrenchIcon).Handle, new Vector2(16,16));
-                                        ImGuiUtil.HoverTooltip("Configurable");
+                                        ImGuiUtil.HoverTooltip("可配置");
                                     }
 
                                     pushColor?.Pop();
@@ -245,7 +246,7 @@ namespace InventoryTools.Logic.Filters
                                         ImGui.PushTextWrapPos();
                                         ImGui.Text(column.Value.HelpText);
                                         ImGui.PopTextWrapPos();
-                                        if (ImGui.Button("Add"))
+                                        if (ImGui.Button("添加"))
                                         {
                                             _selectedColumnName = column.Value.Name;
                                             _selectedColumnHelp = column.Value.HelpText;
@@ -271,7 +272,7 @@ namespace InventoryTools.Logic.Filters
                         ImGui.PopTextWrapPos();
                         ImGui.Separator();
                         ImGui.SetNextItemWidth(LabelSize);
-                        ImGui.LabelText("##" + Key + "Custom", "Custom Column Name: ");
+                        ImGui.LabelText("##" + Key + "自定义", "自定义列名：");
                         ImGui.SetNextItemWidth(InputSize);
                         ImGui.SameLine();
                         if (ImGui.InputTextWithHint("##CustomColumnName", _selectedColumnName, ref customName, 100,
@@ -282,7 +283,7 @@ namespace InventoryTools.Logic.Filters
 
                         string exportName = _exportName;
                         ImGui.SetNextItemWidth(LabelSize);
-                        ImGui.LabelText("##" + Key + "Export", "Custom Export Name: ");
+                        ImGui.LabelText("##" + Key + "导出", "自定义导出名称：");
                         ImGui.SetNextItemWidth(InputSize);
                         ImGui.SameLine();
                         if (ImGui.InputTextWithHint("##CustomExportName", _selectedColumnName, ref exportName, 100,
@@ -303,7 +304,7 @@ namespace InventoryTools.Logic.Filters
                         ImGui.NewLine();
                         ImGui.SetCursorPosX(posX - ImGui.GetStyle().ItemSpacing.X - 40);
                         posX = ImGui.GetCursorPosX();
-                        if (ImGui.Button(_editMode ? "Save" : "Add", new Vector2(40, 20)))
+                        if (ImGui.Button(_editMode ? "保存" : "添加", new Vector2(40, 20)))
                         {
                             if (_editMode)
                             {
@@ -335,7 +336,7 @@ namespace InventoryTools.Logic.Filters
                         }
                         ImGui.SameLine();
                         ImGui.SetCursorPosX(posX - ImGui.GetStyle().ItemSpacing.X - 50);
-                        if (ImGui.Button("Cancel", new Vector2(50, 20)))
+                        if (ImGui.Button("取消", new Vector2(50, 20)))
                         {
                             _selectedColumnName = "";
                             _selectedColumnKey = "";
@@ -355,7 +356,7 @@ namespace InventoryTools.Logic.Filters
             {
                 if (table.Success)
                 {
-                    ImGui.Text("Current Columns:");
+                    ImGui.Text("当前列：");
                     ImGui.Separator();
                     DrawTable(configuration);
                 }

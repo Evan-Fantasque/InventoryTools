@@ -1,3 +1,5 @@
+> [简体中文维护版 1.15.1.1 的安装、构建与贡献者说明](中文说明.md)
+
 # Allagan Tools
 Dalamud plugin for inventory tracking, item searching, craft lists and item information(like garland tools).
 

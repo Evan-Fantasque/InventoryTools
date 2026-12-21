@@ -40,10 +40,10 @@ public class CraftRetrieveGroupFilter : ChoiceFilter<RetrieveGroupSetting>
     }
 
     public override string Key { get; set; } = "CraftRetrieveGroupFilter";
-    public override string Name { get; set; } = "Group Retrieval Items By";
+    public override string Name { get; set; } = "待取回物品分组方式";
 
     public override string HelpText { get; set; } =
-        "Should the items you need to retrieve be grouped?";
+        "是否对待取回的物品分组？";
 
     public override FilterCategory FilterCategory { get; set; } = FilterCategory.Settings;
     public override RetrieveGroupSetting DefaultValue { get; set; } = RetrieveGroupSetting.None;
@@ -58,7 +58,12 @@ public class CraftRetrieveGroupFilter : ChoiceFilter<RetrieveGroupSetting>
 
     public override string GetFormattedChoice(FilterConfiguration filterConfiguration, RetrieveGroupSetting choice)
     {
-        return choice.ToString();
+        return choice switch
+        {
+            RetrieveGroupSetting.None => "不单独分组",
+            RetrieveGroupSetting.Together => "合并待取回物品",
+            _ => choice.ToString()
+        };
     }
 
     public CraftRetrieveGroupFilter(ILogger<CraftRetrieveGroupFilter> logger, ImGuiService imGuiService) : base(logger, imGuiService)
