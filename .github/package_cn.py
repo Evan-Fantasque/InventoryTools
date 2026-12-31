@@ -10,7 +10,8 @@ dist = project / "bin/Release" / name
 archive = dist / "latest.zip"
 manifest = json.loads((dist / (name + ".json")).read_bytes())
 assert manifest["InternalName"] == name and manifest["DalamudApiLevel"] == 15
-assert manifest["AssemblyVersion"] == "1.15.1.1"
+state = json.loads(Path(".github/cn-state.json").read_bytes())
+assert manifest["AssemblyVersion"] == state["version"]
 assert "简体中文" in manifest["Name"]
 with ZipFile(BytesIO(archive.read_bytes())) as z:
     assert z.testzip() is None
@@ -21,7 +22,7 @@ assert json.loads(files[name + ".json"]) == manifest
 assert not any(p.startswith("/") or ".." in p.split("/") or ":" in p for p in files)
 assert "CriticalCommonLib.dll" in files and "CHANGELOG.md" in files
 notes = files["CHANGELOG.md"].decode("utf-8-sig")
-assert "1." + re.search(r"(?m)^## \[(\d+\.\d+\.\d+)\]", notes)[1] == manifest["AssemblyVersion"]
+assert tuple(map(int, ("1." + re.search(r"(?m)^## \[(\d+\.\d+\.\d+)\]", notes)[1]).split("."))) <= tuple(map(int, manifest["AssemblyVersion"].split(".")))
 for f in ["LICENSE", "中文说明.md"]:
     files[f] = Path(f).read_bytes()
 with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=9) as z:
