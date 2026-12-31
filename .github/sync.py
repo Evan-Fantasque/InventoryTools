@@ -40,6 +40,12 @@ def bump(current, upstream):
     return ".".join(map(str, max(latest, previous[:3] + (previous[3]+1,))))
 
 
+def changed_paths(old, new):
+    # NUL-delimited output keeps non-ASCII paths literal even with core.quotePath enabled.
+    raw = subprocess.check_output(["git", "diff", "--name-only", "--no-renames", "-z", old, new, "--"])
+    return [p.decode("utf8") for p in raw.split(bytes(1)) if p]
+
+
 def doc(path):
     return path.lower().endswith((".md", ".rst")) and not path.lower().endswith("changelog.md")
 
@@ -65,7 +71,7 @@ def plan():
     tip = git("rev-parse", "FETCH_HEAD")
     git("merge-base", "--is-ancestor", old, base)
     git("merge-base", "--is-ancestor", old, tip)
-    changes = git("diff", "--name-only", "--no-renames", old, tip).splitlines()
+    changes = changed_paths(old, tip)
     blocked = [p for p in changes if p.startswith(".github/") or p in (".gitmodules", ".gitattributes", "compat.py", "Directory.Build.targets")]
     require(not blocked, "Review upstream automation/build policy changes: "+repr(blocked))
     event = os.environ.get("GITHUB_EVENT_NAME")
@@ -73,7 +79,7 @@ def plan():
     if event == "push":
         before = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())["before"]
         if before.strip("0"):
-            changed = git("diff", "--name-only", before, base).splitlines()
+            changed = changed_paths(before, base)
             manual |= any(not doc(p) and not p.startswith((".github/", "tests/")) for p in changed)
     release = manual or any(not doc(p) for p in changes)
     update = old != tip or release
